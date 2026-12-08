@@ -1,46 +1,51 @@
-/* ProtoBridge Design System — Industrial Innovation Palette & Base Tokens */
+
+/* ProtoBridge — Graphite & Terracotta Design System */
 
 :root {
-  /* Surfaces */
-  --bg-canvas: #f6f5f0;
-  --bg-surface: #ffffff;
-  --bg-surface-alt: #efece4;
-  --bg-surface-hover: #f3f1ea;
-  --bg-inset: #faf9f5;
+  /* Main surfaces */
+  --bg-canvas: #F2EFE9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #E8E2D9;
+  --bg-surface-hover: #F5F1EB;
+  --bg-inset: #F8F6F2;
 
   /* Borders */
-  --border-subtle: #ddd9ce;
-  --border-strong: #c5c0b2;
+  --border-subtle: #DED7CD;
+  --border-strong: #C8BEB1;
 
   /* Typography */
-  --text-primary: #1f2421;
-  --text-secondary: #525a54;
-  --text-muted: #737b74;
-  --font-sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+  --text-primary: #242A2D;
+  --text-secondary: #596267;
+  --text-muted: #858B8C;
 
-  /* Brand & Semantic Colours */
-  --brand-primary: #1b4332;
-  --brand-primary-hover: #143326;
-  --brand-primary-soft: #e8f0ec;
+  --font-sans: 'Manrope', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
 
-  --brand-secondary: #2a6f76;
-  --brand-secondary-hover: #21595f;
-  --brand-secondary-soft: #e6f1f2;
+  /* Brand colours */
+  --brand-primary: #B66E55;
+  --brand-primary-hover: #985640;
+  --brand-primary-soft: #F3E5DF;
 
-  --accent-amber: #b7791f;
-  --accent-amber-soft: #fbf3e4;
+  --brand-secondary: #46565A;
+  --brand-secondary-hover: #354448;
+  --brand-secondary-soft: #E7EBE9;
 
-  --status-success: #235d3a;
-  --status-success-soft: #e7f3eb;
-  --status-danger: #9b2c2c;
-  --status-danger-soft: #fcecec;
+  /* Accent */
+  --accent-amber: #A8793D;
+  --accent-amber-soft: #F4EBDD;
 
-  /* Spacing & Shape */
+  /* Status */
+  --status-success: #47745C;
+  --status-success-soft: #E8F0EA;
+  --status-danger: #A64D45;
+  --status-danger-soft: #F7E9E6;
+
+  /* Spacing and shape */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --shadow-subtle: 0 1px 2px rgba(31, 36, 33, 0.05);
-  --shadow-drawer: 0 8px 24px rgba(31, 36, 33, 0.12);
+
+  --shadow-subtle: 0 1px 3px rgba(36, 42, 45, 0.05);
+  --shadow-drawer: 0 8px 24px rgba(36, 42, 45, 0.12);
 
   /* Layout */
   --sidebar-width: 248px;
@@ -101,7 +106,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 2px rgba(27, 67, 50, 0.14);
+  box-shadow: 0 0 0 2px rgba(182, 110, 85, 0.14);
 }
 
 .mono-num {
