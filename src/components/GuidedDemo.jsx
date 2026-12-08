@@ -18,15 +18,15 @@ export function GuidedDemoLanding({
   );
 
   return (
-    <section className="module-section demo-module">
-
-      {/* Introduction */}
+    <section className="module-section">
       <div className="panel demo-landing-hero">
         <div className="demo-landing-top">
           <div className="demo-brand-row">
             <div className="brand-monogram">PB</div>
             <div>
-              <span className="kpi-label">PROTOBRIDGE / PRODUCT WALKTHROUGH</span>
+              <span className="kpi-label">
+                ProtoBridge Guided Demo Mode
+              </span>
               <h2 className="demo-landing-title">
                 From Industry Problem to Working Prototype
               </h2>
@@ -38,14 +38,16 @@ export function GuidedDemoLanding({
             className="btn btn-secondary"
             onClick={onExitToApp}
           >
-            Return to App
+            Return to Normal App
           </button>
         </div>
 
         <p className="demo-landing-desc">
-          Explore how ProtoBridge connects industry challenges,
-          engineering students and college resources to turn ideas
-          into working prototypes through one connected workflow.
+          ProtoBridge connects industry technical challenges with student
+          engineering teams and shared college laboratory hardware. Start
+          the automated walkthrough below to watch the complete
+          collaboration lifecycle across all seven modules—using real
+          matching calculations and isolated demonstration data.
         </p>
 
         <div className="demo-landing-controls">
@@ -54,16 +56,17 @@ export function GuidedDemoLanding({
             className="btn btn-primary demo-start-btn"
             onClick={onStartDemo}
           >
-            Start Guided Demo →
+            Start Guided Demo
           </button>
 
-          <label className="demo-pace-control">
-            Playback pace
+          <label className="row-actions">
+            <span className="kpi-label">Pace:</span>
             <select
               value={stepDurationMs}
               onChange={(e) =>
                 onChangeDuration(Number(e.target.value))
               }
+              style={{ width: 'auto' }}
             >
               {DURATION_OPTIONS.map((opt) => (
                 <option key={opt.ms} value={opt.ms}>
@@ -73,43 +76,38 @@ export function GuidedDemoLanding({
             </select>
           </label>
 
-          <span className="muted-text demo-duration">
-            Approximately {totalSeconds} seconds · 7 stages
+          <span className="tech-tag teal mono-num">
+            Estimated Duration: ~{totalSeconds} seconds (
+            {GUIDED_DEMO_STEPS.length} stages)
           </span>
         </div>
       </div>
 
-      {/* Workflow Overview */}
-      <div className="panel demo-overview-panel">
+      <div className="panel">
         <div className="panel-header">
-          <div>
-            <span className="kpi-label">THE COMPLETE WORKFLOW</span>
-            <h3 className="panel-title">
-              Seven stages. One connected ecosystem.
-            </h3>
-          </div>
+          <h3 className="panel-title">
+            Seven Workflow Stages in This Walkthrough
+          </h3>
           <span className="muted-text">
-            Isolated demonstration data
+            Your normal localStorage workspace remains untouched during
+            the demo
           </span>
         </div>
 
         <div className="demo-stage-grid">
           {GUIDED_DEMO_STEPS.map((step) => (
             <div key={step.id} className="demo-stage-card">
-              <div className="demo-card-top">
-                <span className="demo-card-number">
-                  {String(step.number).padStart(2, '0')}
+              <div className="roster-item-top">
+                <span className="kpi-label">
+                  Step {step.number}
                 </span>
                 <span className="tech-tag">
-                  {step.targetRole}
+                  {step.targetRole} View
                 </span>
               </div>
 
               <h4>{step.title}</h4>
-
-              <p className="muted-text">
-                {step.explanation}
-              </p>
+              <p className="muted-text">{step.explanation}</p>
             </div>
           ))}
         </div>
@@ -135,7 +133,8 @@ export function GuidedDemoBar({
   onChangeDuration,
 }) {
   const currentStep = GUIDED_DEMO_STEPS[currentStepIndex];
-  const total = GUIDED_DEMO_STEPS.length;
+
+  if (!currentStep) return null;
 
   const pct = isCompleted
     ? 100
@@ -146,105 +145,104 @@ export function GuidedDemoBar({
 
   return (
     <section
-      className="demo-presenter-bar"
+      className="demo-console"
       role="region"
-      aria-label="Guided demo presentation"
+      aria-label="Guided demo controls"
     >
+      {/* Header */}
+      <div className="demo-console-header">
+        <div className="demo-console-heading">
+          <div className="demo-console-eyebrow">
+            <span className="demo-console-dot" />
+            PROTOBRIDGE / GUIDED WALKTHROUGH
+          </div>
 
-      {/* Current Stage */}
-      <div className="demo-presenter-top">
-        <div className="demo-presenter-info">
+          <div className="demo-console-title-row">
+            <div>
+              <div className="demo-console-stage-number">
+                STAGE {String(currentStep.number).padStart(2, '0')}
+                <span>/ 07</span>
+              </div>
 
-          <div className="demo-eyebrow">
-            <span className="demo-live-dot" />
-            PROTOBRIDGE PRESENTATION
+              <h2 className="demo-console-title">
+                {currentStep.title}
+              </h2>
+            </div>
 
-            <span className="demo-stage-count">
-              STAGE {currentStep.number} / {total}
+            <span
+              className={`demo-console-status ${
+                isCompleted
+                  ? 'completed'
+                  : isPaused
+                  ? 'paused'
+                  : 'playing'
+              }`}
+            >
+              {isCompleted
+                ? 'COMPLETED'
+                : isPaused
+                ? 'PAUSED'
+                : 'LIVE DEMO'}
             </span>
           </div>
 
-          <h2 className="demo-step-heading">
-            {currentStep.title}
-          </h2>
-
-          <p className="demo-step-explanation">
+          <p className="demo-console-description">
             {currentStep.explanation}
           </p>
-
-          <div className="demo-current-context">
-            <span className="tech-tag">
-              {currentStep.targetRole} View
-            </span>
-
-            <span className="muted-text">
-              {liveActionNote || currentStep.actionStatus}
-            </span>
-          </div>
         </div>
 
-        {/* Controls */}
-        <div className="demo-controls-cluster">
+        <div className="demo-console-meta">
+          <div className="demo-meta-item">
+            <span>ACTIVE ROLE</span>
+            <strong>{currentStep.targetRole}</strong>
+          </div>
 
-          <div className="demo-primary-controls">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onPrevStep}
-              disabled={currentStepIndex === 0}
-            >
-              ← Previous
-            </button>
+          <div className="demo-meta-item">
+            <span>STAGE ACTIVITY</span>
+            <strong>
+              {liveActionNote || currentStep.actionStatus}
+            </strong>
+          </div>
+        </div>
+      </div>
 
-            {!isCompleted && (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={onTogglePause}
-              >
-                {isPaused ? 'Resume' : 'Pause'}
-              </button>
-            )}
+      {/* Controls */}
+      <div className="demo-console-toolbar">
+        <div className="demo-console-navigation">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onPrevStep}
+            disabled={currentStepIndex === 0}
+          >
+            ← Previous
+          </button>
 
+          {!isCompleted && (
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={onNextStep}
-              disabled={currentStepIndex === total - 1}
+              onClick={onTogglePause}
             >
-              Next →
+              {isPaused ? '▶ Resume' : 'Ⅱ Pause'}
             </button>
-          </div>
+          )}
 
-          <div className="demo-secondary-controls">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onRestart}
-            >
-              Restart
-            </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onNextStep}
+            disabled={
+              currentStepIndex === GUIDED_DEMO_STEPS.length - 1
+            }
+          >
+            Next →
+          </button>
+        </div>
 
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onSkipToEnd}
-              disabled={currentStepIndex === total - 1}
-            >
-              Skip to end
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-danger-outline btn-sm"
-              onClick={onExit}
-            >
-              Exit Demo
-            </button>
-          </div>
-
-          <label className="demo-pace-control">
-            Playback speed
+        <div className="demo-console-utilities">
+          <label className="demo-console-pace">
+            <span>PACE</span>
             <select
               value={stepDurationMs}
               onChange={(e) =>
@@ -253,59 +251,97 @@ export function GuidedDemoBar({
             >
               {DURATION_OPTIONS.map((opt) => (
                 <option key={opt.ms} value={opt.ms}>
-                  {opt.ms / 1000} seconds per stage
+                  {opt.ms / 1000}s / step
                 </option>
               ))}
             </select>
           </label>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onRestart}
+          >
+            ↻ Restart
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onSkipToEnd}
+            disabled={
+              currentStepIndex === GUIDED_DEMO_STEPS.length - 1
+            }
+          >
+            Skip to end
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-danger-outline btn-sm"
+            onClick={onExit}
+          >
+            Exit
+          </button>
         </div>
       </div>
 
-      {/* Progress */}
-      <div className="demo-progress-heading">
-        <span>WORKFLOW PROGRESS</span>
-        <span>{pct}%</span>
-      </div>
+      {/* Overall Stage Progress */}
+      <div className="demo-console-progress">
+        <div className="demo-console-progress-label">
+          <span>WORKFLOW PROGRESS</span>
+          <strong>
+            {String(currentStep.number).padStart(2, '0')} / 07
+          </strong>
+        </div>
 
-      <div
-        className="demo-progress-track"
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div
-          className="demo-progress-fill"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="demo-console-progress-track">
+          <div
+            className="demo-console-progress-fill"
+            style={{
+              width: `${
+                isCompleted
+                  ? 100
+                  : ((currentStepIndex + pct / 100) /
+                      GUIDED_DEMO_STEPS.length) *
+                    100
+              }%`,
+            }}
+          />
+        </div>
       </div>
 
       {/* Stage Navigation */}
       <div
-        className="demo-timeline-row"
+        className="demo-console-timeline"
         role="tablist"
         aria-label="Guided demo stages"
       >
         {GUIDED_DEMO_STEPS.map((step, idx) => {
-          const done = idx < currentStepIndex || isCompleted;
-          const active = idx === currentStepIndex;
+          const isDone =
+            idx < currentStepIndex || isCompleted;
+          const isCurrent = idx === currentStepIndex;
 
           return (
             <button
               key={step.id}
               type="button"
               role="tab"
-              aria-selected={active}
-              className={`demo-timeline-pill ${
-                done ? 'done' : ''
-              } ${active ? 'current' : ''}`}
+              aria-selected={isCurrent}
+              className={`demo-console-stage ${
+                isDone ? 'done' : ''
+              } ${isCurrent ? 'current' : ''}`}
               onClick={() => onSelectStep(idx)}
             >
-              <span className="demo-timeline-number">
-                {done ? '✓' : step.number}
+              <span className="demo-console-stage-index">
+                {isDone
+                  ? '✓'
+                  : String(step.number).padStart(2, '0')}
               </span>
 
-              <span>{step.shortLabel}</span>
+              <span className="demo-console-stage-label">
+                {step.shortLabel}
+              </span>
             </button>
           );
         })}

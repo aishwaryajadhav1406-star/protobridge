@@ -2113,3 +2113,449 @@ a:focus-visible {
   background: #b66e55;
   transition: width 0.3s ease;
 }
+
+/* ===== PROFESSIONAL WORKFLOW OVERVIEW ===== */
+
+.demo-overview-panel {
+  padding: 26px 28px;
+  border-radius: 5px;
+}
+
+.demo-overview-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e5e0d8;
+}
+
+.demo-overview-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #b66e55;
+}
+
+.demo-overview-heading h3 {
+  margin: 8px 0 5px;
+  font-size: 21px;
+  font-weight: 650;
+  color: #242a2d;
+  letter-spacing: -0.4px;
+}
+
+.demo-overview-heading p {
+  margin: 0;
+  color: #737b7c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.demo-overview-count {
+  color: #46565a;
+  border: 1px solid #ded8cf;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.demo-workflow-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 20px;
+}
+
+.demo-workflow-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 16px 20px 0;
+}
+
+.demo-workflow-marker {
+  flex: 0 0 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3eee7;
+  color: #a65f48;
+  font-size: 11px;
+  font-weight: 700;
+  border-left: 2px solid #b66e55;
+}
+
+.demo-workflow-content {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.demo-workflow-content h4 {
+  margin: 0 0 6px;
+  color: #242a2d;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.demo-workflow-content p {
+  margin: 0;
+  color: #7a8181;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.demo-workflow-connector {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .demo-workflow-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .demo-overview-heading {
+    flex-direction: column;
+  }
+
+  .demo-workflow-list {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-workflow-item {
+    padding: 12px 0;
+  }
+}
+
+/* =================================
+   PROTOBRIDGE GUIDED DEMO CONSOLE
+================================= */
+
+.demo-console {
+  background: #ffffff;
+  border: 1px solid #e3ded6;
+  border-radius: 5px;
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  color: #242a2d;
+}
+
+/* Header */
+
+.demo-console-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.8fr);
+  gap: 30px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e9e5df;
+}
+
+.demo-console-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #8b7770;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 20px;
+}
+
+.demo-console-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b66e55;
+}
+
+.demo-console-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.demo-console-stage-number {
+  color: #b66e55;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+
+.demo-console-stage-number span {
+  color: #929797;
+  margin-left: 5px;
+}
+
+.demo-console-title {
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+  color: #242a2d;
+  margin: 0;
+}
+
+.demo-console-description {
+  color: #737b7c;
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 650px;
+  margin: 12px 0 0;
+}
+
+.demo-console-status {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  border: 1px solid #ded8cf;
+  color: #46565a;
+}
+
+.demo-console-status.playing {
+  color: #8b604c;
+  background: #f7f0eb;
+  border-color: #ead8cd;
+}
+
+.demo-console-status.paused {
+  color: #806b4a;
+  background: #f5f0e7;
+}
+
+.demo-console-status.completed {
+  color: #486b59;
+  background: #edf3ed;
+}
+
+/* Right-side information */
+
+.demo-console-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 17px;
+  padding-left: 25px;
+  border-left: 1px solid #e9e5df;
+}
+
+.demo-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.demo-meta-item span {
+  color: #929797;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.demo-meta-item strong {
+  color: #46565a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Toolbar */
+
+.demo-console-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 17px 0;
+  border-bottom: 1px solid #e9e5df;
+}
+
+.demo-console-navigation,
+.demo-console-utilities {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-console-pace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 5px;
+}
+
+.demo-console-pace span {
+  color: #929797;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.demo-console-pace select {
+  width: auto;
+  min-width: 95px;
+  padding: 6px 9px;
+  border: 1px solid #ded8cf;
+  border-radius: 3px;
+  background: #fff;
+  color: #46565a;
+  font-size: 11px;
+}
+
+/* Overall Progress */
+
+.demo-console-progress {
+  padding: 19px 0 14px;
+}
+
+.demo-console-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.demo-console-progress-label span {
+  color: #737b7c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.demo-console-progress-label strong {
+  color: #b66e55;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-console-progress-track {
+  width: 100%;
+  height: 4px;
+  background: #eeeae4;
+  overflow: hidden;
+}
+
+.demo-console-progress-fill {
+  height: 100%;
+  background: #b66e55;
+  transition: width 0.35s ease;
+}
+
+/* Seven Stage Timeline */
+
+.demo-console-timeline {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.demo-console-stage {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 7px;
+  border: 1px solid #e9e5df;
+  border-radius: 3px;
+  background: #fff;
+  color: #737b7c;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.demo-console-stage:hover {
+  border-color: #c5a18f;
+  background: #faf7f3;
+}
+
+.demo-console-stage-index {
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1eee9;
+  color: #687174;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.demo-console-stage-label {
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.demo-console-stage.current {
+  border-color: #b66e55;
+  background: #faf4f0;
+  color: #8f513d;
+}
+
+.demo-console-stage.current .demo-console-stage-index {
+  background: #b66e55;
+  color: #fff;
+}
+
+.demo-console-stage.done .demo-console-stage-index {
+  background: #46565a;
+  color: #fff;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .demo-console-timeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .demo-console {
+    padding: 18px;
+  }
+
+  .demo-console-header {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .demo-console-meta {
+    border-left: none;
+    border-top: 1px solid #e9e5df;
+    padding: 15px 0 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .demo-console-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .demo-console-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demo-console-title {
+    font-size: 21px;
+  }
+}
