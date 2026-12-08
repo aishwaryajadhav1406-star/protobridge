@@ -88,3 +88,4 @@ export function calculateMatchScore(challenge, team, resources) {
     matchedResourceItems,
   };
 }
+

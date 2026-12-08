@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { generateId, todayDateString } from '../utils/storage';
 
+const STATUS_TABS = ['All', 'Pending', 'Approved', 'Returned', 'Rejected'];
+
 export default function ResourceRequests({
   activeRole,
   onSwitchRole,
@@ -8,13 +10,13 @@ export default function ResourceRequests({
   resources,
   teams,
   challenges,
+  demoFocusId,
   onCreateRequest,
   onDecideRequest,
 }) {
   const [statusFilter, setStatusFilter] = useState('All');
   const [showRequestForm, setShowRequestForm] = useState(false);
 
-  // New request form state (for Student role)
   const [resourceId, setResourceId] = useState(resources[0]?.id || '');
   const [teamId, setTeamId] = useState(teams[0]?.id || '');
   const [challengeId, setChallengeId] = useState(challenges[0]?.id || '');
@@ -28,6 +30,11 @@ export default function ResourceRequests({
   const filteredRequests = requests.filter(
     (req) => statusFilter === 'All' || req.status === statusFilter
   );
+
+  function countForStatus(status) {
+    if (status === 'All') return requests.length;
+    return requests.filter((r) => r.status === status).length;
+  }
 
   function handleCreateSubmit(e) {
     e.preventDefault();
@@ -52,43 +59,47 @@ export default function ResourceRequests({
 
   return (
     <section className="module-section">
-      <div className="section-header">
+      <div className="page-header">
         <div>
-          <h2>Resource Requests</h2>
-          <p className="section-subtitle">
-            Students submit equipment reservation requests; college coordinators approve, reject, or log returns.
+          <h2 className="page-title">Resource Requests</h2>
+          <p className="page-subtitle">
+            Equipment booking ledger for student prototype sprints and college coordinator approvals.
           </p>
         </div>
 
-        {activeRole === 'Student' ? (
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => setShowRequestForm(!showRequestForm)}
-          >
-            {showRequestForm ? 'Close Form' : '+ New Equipment Request'}
-          </button>
-        ) : activeRole !== 'College' ? (
-          <div className="role-hint-pill">
-            <span>College role approves/rejects requests.</span>
+        <div className="page-actions">
+          {activeRole === 'Student' ? (
             <button
               type="button"
-              className="btn-link"
-              onClick={() => onSwitchRole('College')}
+              className="btn btn-primary"
+              onClick={() => setShowRequestForm((prev) => !prev)}
             >
-              Switch to College
+              {showRequestForm ? 'Close Form' : '+ New Equipment Request'}
             </button>
-          </div>
-        ) : (
-          <span className="role-hint-pill">
-            College Coordinator Mode: Review pending equipment bookings below.
-          </span>
-        )}
+          ) : activeRole !== 'College' ? (
+            <div className="role-callout">
+              <span>College role approves or rejects bookings.</span>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => onSwitchRole('College')}
+              >
+                Switch to College
+              </button>
+            </div>
+          ) : (
+            <span className="role-callout">
+              College Coordinator Mode: Review pending requests below.
+            </span>
+          )}
+        </div>
       </div>
 
       {showRequestForm && activeRole === 'Student' && (
-        <form className="card form-card" onSubmit={handleCreateSubmit}>
-          <h3>Request Lab Equipment</h3>
+        <form className="panel panel-pad" onSubmit={handleCreateSubmit}>
+          <h3 className="panel-title" style={{ marginBottom: '14px' }}>
+            Submit Lab Equipment Request
+          </h3>
           <div className="form-grid">
             <label className="form-field">
               <span>Equipment Item *</span>
@@ -163,12 +174,12 @@ export default function ResourceRequests({
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn btn-primary">
               Submit Request
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn btn-secondary"
               onClick={() => setShowRequestForm(false)}
             >
               Cancel
@@ -177,132 +188,189 @@ export default function ResourceRequests({
         </form>
       )}
 
-      <div className="filter-bar card">
-        <span className="filter-label">Filter by Request Status:</span>
-        {['All', 'Pending', 'Approved', 'Rejected', 'Returned'].map((st) => (
-          <button
-            key={st}
-            type="button"
-            className={`filter-pill ${statusFilter === st ? 'active' : ''}`}
-            onClick={() => setStatusFilter(st)}
-          >
-            {st}
-          </button>
-        ))}
+      <div className="panel filter-toolbar">
+        <span className="kpi-label">Status Filter:</span>
+        <div className="status-tabs">
+          {STATUS_TABS.map((status) => (
+            <button
+              key={status}
+              type="button"
+              className={`status-tab-btn ${
+                statusFilter === status ? 'active' : ''
+              }`}
+              onClick={() => setStatusFilter(status)}
+            >
+              <span>{status}</span>
+              <span className="mono-num">({countForStatus(status)})</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {filteredRequests.length === 0 ? (
-        <div className="card empty-state">
-          <p>No resource requests in this status.</p>
+        <div className="panel empty-state">
+          <p>No equipment requests with status "{statusFilter}".</p>
+          {statusFilter !== 'All' && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setStatusFilter('All')}
+            >
+              Show All Requests
+            </button>
+          )}
         </div>
       ) : (
-        <div className="stack-list">
-          {filteredRequests.map((req) => {
-            const resource = resources.find((r) => r.id === req.resourceId);
-            const team = teams.find((t) => t.id === req.teamId);
-            const challenge = challenges.find((c) => c.id === req.challengeId);
+        <div className="panel">
+          <div className="panel-header">
+            <h3 className="panel-title">
+              Reservation Ledger ({filteredRequests.length})
+            </h3>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Equipment &amp; Location</th>
+                  <th>Team &amp; Challenge</th>
+                  <th>Booking Window</th>
+                  <th>Purpose &amp; Notes</th>
+                  <th>Status</th>
+                  {activeRole === 'College' && <th>Coordinator Decision</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRequests.map((req) => {
+                  const resource = resources.find(
+                    (r) => r.id === req.resourceId
+                  );
+                  const team = teams.find((t) => t.id === req.teamId);
+                  const challenge = challenges.find(
+                    (c) => c.id === req.challengeId
+                  );
 
-            return (
-              <article key={req.id} className="card request-card">
-                <div className="request-header">
-                  <div>
-                    <h3>{resource ? resource.name : 'Equipment Item'}</h3>
-                    <p className="card-org">
-                      Requested by <strong>{team ? team.name : 'Team'}</strong>
-                      {challenge ? ` for "${challenge.title}"` : ''}
-                    </p>
-                  </div>
-                  <span
-                    className={`status-pill status-${req.status.toLowerCase()}`}
-                  >
-                    {req.status}
-                  </span>
-                </div>
-
-                <p className="card-desc">{req.purpose}</p>
-
-                <div className="detail-rows">
-                  <div>
-                    <strong>Booking Window:</strong> {req.neededFrom} to{' '}
-                    {req.neededUntil}
-                  </div>
-                  <div>
-                    <strong>Requested On:</strong> {req.requestedAt}
-                  </div>
-                  {resource && (
-                    <div>
-                      <strong>Location:</strong> {resource.location}
-                    </div>
-                  )}
-                </div>
-
-                {req.decisionNote && (
-                  <div className="note-box">
-                    <strong>Coordinator Note:</strong> {req.decisionNote}
-                  </div>
-                )}
-
-                {activeRole === 'College' && req.status === 'Pending' && (
-                  <div className="decision-panel">
-                    <input
-                      type="text"
-                      placeholder="Optional approval or rejection note..."
-                      value={notesById[req.id] || ''}
-                      onChange={(e) =>
-                        setNotesById({ ...notesById, [req.id]: e.target.value })
-                      }
-                    />
-                    <div className="inline-actions">
-                      <button
-                        type="button"
-                        className="btn-success"
-                        onClick={() =>
-                          onDecideRequest(
-                            req.id,
-                            'Approved',
-                            notesById[req.id] || 'Approved by College Coordinator.'
-                          )
-                        }
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-danger"
-                        onClick={() =>
-                          onDecideRequest(
-                            req.id,
-                            'Rejected',
-                            notesById[req.id] || 'Rejected due to scheduling conflict.'
-                          )
-                        }
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {activeRole === 'College' && req.status === 'Approved' && (
-                  <div className="card-footer-actions">
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() =>
-                        onDecideRequest(
-                          req.id,
-                          'Returned',
-                          req.decisionNote || 'Equipment checked back in.'
-                        )
+                  return (
+                    <tr
+                      key={req.id}
+                      className={
+                        demoFocusId === req.id ? 'demo-focus-row' : ''
                       }
                     >
-                      Mark Equipment Returned
-                    </button>
-                  </div>
-                )}
-              </article>
-            );
-          })}
+                      <td>
+                        <span className="cell-primary">
+                          {resource ? resource.name : 'Equipment Item'}
+                        </span>
+                        <span className="cell-secondary">
+                          {resource ? resource.location : 'Campus Lab'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="cell-primary">
+                          {team ? team.name : 'Student Team'}
+                        </span>
+                        <span className="cell-secondary">
+                          {challenge ? challenge.title : 'General Prototyping'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="mono-num">{req.neededFrom}</span>
+                        <span className="cell-secondary mono-num">
+                          to {req.neededUntil}
+                        </span>
+                      </td>
+                      <td style={{ maxWidth: '300px' }}>
+                        <span>{req.purpose}</span>
+                        {req.decisionNote && (
+                          <span className="cell-secondary">
+                            <strong>Note:</strong> {req.decisionNote}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span
+                          className={`status-label status-${req.status.toLowerCase()}`}
+                        >
+                          {req.status}
+                        </span>
+                      </td>
+
+                      {activeRole === 'College' && (
+                        <td style={{ minWidth: '230px' }}>
+                          {req.status === 'Pending' && (
+                            <div className="chart-list" style={{ gap: '8px' }}>
+                              <input
+                                type="text"
+                                placeholder="Decision note (optional)..."
+                                value={notesById[req.id] || ''}
+                                onChange={(e) =>
+                                  setNotesById({
+                                    ...notesById,
+                                    [req.id]: e.target.value,
+                                  })
+                                }
+                              />
+                              <div className="row-actions">
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() =>
+                                    onDecideRequest(
+                                      req.id,
+                                      'Approved',
+                                      notesById[req.id] ||
+                                        'Approved by College Coordinator.'
+                                    )
+                                  }
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-danger-outline btn-sm"
+                                  onClick={() =>
+                                    onDecideRequest(
+                                      req.id,
+                                      'Rejected',
+                                      notesById[req.id] ||
+                                        'Rejected due to scheduling conflict.'
+                                    )
+                                  }
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {req.status === 'Approved' && (
+                            <button
+                              type="button"
+                              className="btn btn-teal btn-sm"
+                              onClick={() =>
+                                onDecideRequest(
+                                  req.id,
+                                  'Returned',
+                                  req.decisionNote ||
+                                    'Equipment checked back in.'
+                                )
+                              }
+                            >
+                              Mark Returned
+                            </button>
+                          )}
+
+                          {(req.status === 'Returned' ||
+                            req.status === 'Rejected') && (
+                            <span className="muted-text">Closed</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </section>

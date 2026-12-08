@@ -37,6 +37,7 @@ export default function ProblemExchange({
   challenges,
   teams,
   applications,
+  demoFocusId,
   onSaveChallenge,
   onDeleteChallenge,
   onSubmitApplication,
@@ -46,29 +47,41 @@ export default function ProblemExchange({
   const [domainFilter, setDomainFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
 
+  const [selectedId, setSelectedId] = useState(challenges[0]?.id || null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+
   // Create / Edit challenge form state
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
 
-  // Student quick-apply state per challenge
-  const [applyingChallengeId, setApplyingChallengeId] = useState(null);
+  // Student apply state
+  const [showApplyForm, setShowApplyForm] = useState(false);
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0]?.id || '');
   const [proposalText, setProposalText] = useState('');
 
   const filteredChallenges = challenges.filter((chl) => {
+    const query = searchQuery.toLowerCase();
     const matchesSearch =
-      chl.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      chl.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      chl.requiredSkills.some((s) =>
-        s.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      chl.title.toLowerCase().includes(query) ||
+      chl.company.toLowerCase().includes(query) ||
+      chl.requiredSkills.some((s) => s.toLowerCase().includes(query));
     const matchesDomain =
       domainFilter === 'All' || chl.domain === domainFilter;
     const matchesStatus =
       statusFilter === 'All' || chl.status === statusFilter;
     return matchesSearch && matchesDomain && matchesStatus;
   });
+
+  const activeChallenge =
+    (demoFocusId && filteredChallenges.find((c) => c.id === demoFocusId)) ||
+    filteredChallenges.find((c) => c.id === selectedId) ||
+    filteredChallenges[0] ||
+    null;
+
+  const activeApps = activeChallenge
+    ? applications.filter((a) => a.challengeId === activeChallenge.id)
+    : [];
 
   function openCreateForm() {
     setEditingId(null);
@@ -119,67 +132,74 @@ export default function ProblemExchange({
     };
 
     onSaveChallenge(challengePayload);
+    setSelectedId(challengePayload.id);
     setShowForm(false);
     setEditingId(null);
     setFormData(EMPTY_FORM);
   }
 
-  function handleStartApply(challengeId) {
-    setApplyingChallengeId(challengeId);
-    setSelectedTeamId(teams[0]?.id || '');
-    setProposalText('');
-  }
-
-  function handleApplySubmit(e, challengeId) {
+  function handleApplySubmit(e) {
     e.preventDefault();
-    if (!selectedTeamId || !proposalText.trim()) return;
+    if (!activeChallenge || !selectedTeamId || !proposalText.trim()) return;
     onSubmitApplication({
       id: generateId('app'),
-      challengeId,
+      challengeId: activeChallenge.id,
       teamId: selectedTeamId,
       proposal: proposalText.trim(),
       status: 'Pending',
       submittedAt: todayDateString(),
     });
-    setApplyingChallengeId(null);
+    setShowApplyForm(false);
     setProposalText('');
+  }
+
+  function clearFilters() {
+    setSearchQuery('');
+    setDomainFilter('All');
+    setStatusFilter('All');
   }
 
   return (
     <section className="module-section">
-      <div className="section-header">
+      <div className="page-header">
         <div>
-          <h2>Industry Problem Exchange</h2>
-          <p className="section-subtitle">
-            Real technical challenges posted by industry partners for campus prototype teams.
+          <h2 className="page-title">Industry Problem Exchange</h2>
+          <p className="page-subtitle">
+            Browse technical problem statements, inspect requirements, and review campus team applications.
           </p>
         </div>
 
-        {activeRole === 'Industry' ? (
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={showForm ? () => setShowForm(false) : openCreateForm}
-          >
-            {showForm ? 'Close Form' : '+ Post New Challenge'}
-          </button>
-        ) : (
-          <div className="role-hint-pill">
-            <span>Industry role posts &amp; edits challenges.</span>
+        <div className="page-actions">
+          {activeRole === 'Industry' ? (
             <button
               type="button"
-              className="btn-link"
-              onClick={() => onSwitchRole('Industry')}
+              className="btn btn-primary"
+              onClick={showForm ? () => setShowForm(false) : openCreateForm}
             >
-              Switch to Industry
+              {showForm ? 'Close Form' : '+ Post New Challenge'}
             </button>
-          </div>
-        )}
+          ) : (
+            <div className="role-callout">
+              <span>Industry role manages challenge listings.</span>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => onSwitchRole('Industry')}
+              >
+                Switch to Industry
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {showForm && activeRole === 'Industry' && (
-        <form className="card form-card" onSubmit={handleFormSubmit}>
-          <h3>{editingId ? 'Edit Industry Challenge' : 'Post a New Technical Challenge'}</h3>
+        <form className="panel panel-pad" onSubmit={handleFormSubmit}>
+          <h3 className="panel-title" style={{ marginBottom: '14px' }}>
+            {editingId
+              ? 'Edit Industry Challenge'
+              : 'Publish New Technical Challenge'}
+          </h3>
           <div className="form-grid">
             <label className="form-field">
               <span>Challenge Title *</span>
@@ -305,7 +325,10 @@ export default function ProblemExchange({
                 placeholder="e.g., 3D Printer, Oscilloscope, Jetson"
                 value={formData.requiredEquipment}
                 onChange={(e) =>
-                  setFormData({ ...formData, requiredEquipment: e.target.value })
+                  setFormData({
+                    ...formData,
+                    requiredEquipment: e.target.value,
+                  })
                 }
               />
             </label>
@@ -325,12 +348,12 @@ export default function ProblemExchange({
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn btn-primary">
               {editingId ? 'Save Changes' : 'Publish Challenge'}
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn btn-secondary"
               onClick={() => {
                 setShowForm(false);
                 setEditingId(null);
@@ -342,17 +365,18 @@ export default function ProblemExchange({
         </form>
       )}
 
-      <div className="filter-bar card">
+      <div className="panel filter-toolbar">
         <input
           type="text"
-          className="search-input"
-          placeholder="Search challenges by title, company, or skill..."
+          className="search-box"
+          placeholder="Search challenges by title, company, or required skill..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
         <select
           value={domainFilter}
           onChange={(e) => setDomainFilter(e.target.value)}
+          aria-label="Filter by domain"
         >
           <option value="All">All Domains</option>
           {DOMAINS.map((domain) => (
@@ -364,6 +388,7 @@ export default function ProblemExchange({
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter by status"
         >
           <option value="All">All Statuses</option>
           <option value="Open">Open</option>
@@ -373,190 +398,327 @@ export default function ProblemExchange({
       </div>
 
       {filteredChallenges.length === 0 ? (
-        <div className="card empty-state">
-          <p>No challenges match the current filters.</p>
+        <div className="panel empty-state">
+          <p>No challenges match the current search and filters.</p>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={clearFilters}
+          >
+            Clear Filters
+          </button>
         </div>
       ) : (
-        <div className="cards-grid">
-          {filteredChallenges.map((chl) => {
-            const challengeApps = applications.filter(
-              (app) => app.challengeId === chl.id
-            );
+        <div className="split-layout-wide">
+          {/* Left: Structured Directory Table */}
+          <div className="panel">
+            <div className="panel-header">
+              <h3 className="panel-title">
+                Challenge Directory ({filteredChallenges.length})
+              </h3>
+              <span className="muted-text">Select a row to inspect</span>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Challenge &amp; Partner</th>
+                    <th>Domain</th>
+                    <th>Deadline</th>
+                    <th>Apps</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredChallenges.map((chl) => {
+                    const count = applications.filter(
+                      (a) => a.challengeId === chl.id
+                    ).length;
+                    const isSelected = activeChallenge?.id === chl.id;
 
-            return (
-              <article key={chl.id} className="card challenge-card">
-                <div className="card-top-row">
-                  <span className={`status-pill status-${chl.status.toLowerCase().replace(/\s+/g, '-')}`}>
-                    {chl.status}
-                  </span>
-                  <span className="meta-chip">{chl.domain}</span>
-                  <span className="meta-chip">{chl.difficulty}</span>
+                    return (
+                      <tr
+                        key={chl.id}
+                        className={isSelected ? 'row-selected' : ''}
+                        onClick={() => {
+                          setSelectedId(chl.id);
+                          setShowApplyForm(false);
+                          setConfirmDeleteId(null);
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <td>
+                          <span className="cell-primary">{chl.title}</span>
+                          <span className="cell-secondary">
+                            {chl.company} &bull; {chl.difficulty}
+                          </span>
+                        </td>
+                        <td>{chl.domain}</td>
+                        <td className="mono-num">{chl.deadline}</td>
+                        <td className="mono-num">{count}</td>
+                        <td>
+                          <span
+                            className={`status-label status-${chl.status
+                              .toLowerCase()
+                              .replace(/\s+/g, '-')}`}
+                          >
+                            {chl.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Right: Selected Challenge Inspector */}
+          {activeChallenge && (
+            <aside
+              className={`panel ${
+                demoFocusId === activeChallenge.id ? 'demo-focus-panel' : ''
+              }`}
+            >
+              <div className="panel-header">
+                <div>
+                  <span className="kpi-label">{activeChallenge.company}</span>
+                  <h3 className="panel-title" style={{ marginTop: '2px' }}>
+                    {activeChallenge.title}
+                  </h3>
                 </div>
+                <span
+                  className={`status-label status-${activeChallenge.status
+                    .toLowerCase()
+                    .replace(/\s+/g, '-')}`}
+                >
+                  {activeChallenge.status}
+                </span>
+              </div>
 
-                <h3>{chl.title}</h3>
-                <p className="card-org">
-                  {chl.company} &bull; Posted by {chl.postedBy}
+              <div className="panel-body">
+                <p style={{ marginBottom: '12px' }}>
+                  {activeChallenge.description}
                 </p>
-                <p className="card-desc">{chl.description}</p>
 
-                <div className="detail-rows">
-                  <div>
-                    <strong>Deadline:</strong> {chl.deadline}
-                  </div>
-                  <div>
-                    <strong>Reward:</strong> {chl.reward}
-                  </div>
-                </div>
-
-                <div className="tag-group">
-                  <span className="tag-label">Skills:</span>
-                  {chl.requiredSkills.map((skill) => (
-                    <span key={skill} className="tag">
-                      {skill}
+                <div className="inset-box" style={{ marginBottom: '14px' }}>
+                  <div className="chart-bar-labels">
+                    <span>
+                      <strong>Posted by:</strong> {activeChallenge.postedBy}
                     </span>
-                  ))}
+                    <span className="mono-num">
+                      Due {activeChallenge.deadline}
+                    </span>
+                  </div>
+                  <div style={{ marginTop: '6px', fontSize: '13px' }}>
+                    <strong>Grant / Reward:</strong> {activeChallenge.reward}
+                  </div>
                 </div>
 
-                {chl.requiredEquipment.length > 0 && (
-                  <div className="tag-group">
-                    <span className="tag-label">Equipment:</span>
-                    {chl.requiredEquipment.map((eq) => (
-                      <span key={eq} className="tag tag-equip">
-                        {eq}
+                <div style={{ marginBottom: '12px' }}>
+                  <div className="kpi-label" style={{ marginBottom: '6px' }}>
+                    Required Technical Skills
+                  </div>
+                  <div className="tag-row">
+                    {activeChallenge.requiredSkills.map((skill) => (
+                      <span key={skill} className="tech-tag">
+                        {skill}
                       </span>
                     ))}
                   </div>
-                )}
-
-                {/* Incoming Applications list */}
-                <div className="subpanel">
-                  <div className="subpanel-header">
-                    <strong>Team Applications ({challengeApps.length})</strong>
-                  </div>
-
-                  {challengeApps.length === 0 ? (
-                    <p className="muted-text">No student team applications yet.</p>
-                  ) : (
-                    <ul className="mini-list">
-                      {challengeApps.map((app) => {
-                        const team = teams.find((t) => t.id === app.teamId);
-                        return (
-                          <li key={app.id} className="mini-list-item">
-                            <div>
-                              <div className="mini-item-title">
-                                <strong>{team ? team.name : 'Unknown Team'}</strong>
-                                <span
-                                  className={`status-pill status-${app.status.toLowerCase()}`}
-                                >
-                                  {app.status}
-                                </span>
-                              </div>
-                              <p className="mini-item-desc">{app.proposal}</p>
-                            </div>
-
-                            {activeRole === 'Industry' && app.status === 'Pending' && (
-                              <div className="inline-actions">
-                                <button
-                                  type="button"
-                                  className="btn-small btn-success"
-                                  onClick={() =>
-                                    onUpdateApplicationStatus(app.id, 'Accepted')
-                                  }
-                                >
-                                  Accept
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn-small btn-danger"
-                                  onClick={() =>
-                                    onUpdateApplicationStatus(app.id, 'Rejected')
-                                  }
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
                 </div>
 
-                {/* Role-based actions */}
-                <div className="card-footer-actions">
+                {activeChallenge.requiredEquipment.length > 0 && (
+                  <div style={{ marginBottom: '16px' }}>
+                    <div className="kpi-label" style={{ marginBottom: '6px' }}>
+                      Required Equipment Keywords
+                    </div>
+                    <div className="tag-row">
+                      {activeChallenge.requiredEquipment.map((eq) => (
+                        <span key={eq} className="tech-tag teal">
+                          {eq}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Role Actions */}
+                <div
+                  className="row-actions"
+                  style={{
+                    paddingBottom: '14px',
+                    borderBottom: '1px solid var(--border-subtle)',
+                  }}
+                >
                   {activeRole === 'Industry' && (
                     <>
                       <button
                         type="button"
-                        className="btn-secondary"
-                        onClick={() => openEditForm(chl)}
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => openEditForm(activeChallenge)}
                       >
                         Edit Challenge
                       </button>
-                      <button
-                        type="button"
-                        className="btn-danger-outline"
-                        onClick={() => onDeleteChallenge(chl.id)}
-                      >
-                        Delete
-                      </button>
+
+                      {confirmDeleteId === activeChallenge.id ? (
+                        <div className="confirm-bar">
+                          <span>Confirm delete?</span>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={() => {
+                              onDeleteChallenge(activeChallenge.id);
+                              setConfirmDeleteId(null);
+                            }}
+                          >
+                            Yes, Delete
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-danger-outline btn-sm"
+                          onClick={() => setConfirmDeleteId(activeChallenge.id)}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </>
                   )}
 
                   {activeRole === 'Student' && (
                     <button
                       type="button"
-                      className="btn-primary"
-                      onClick={() =>
-                        applyingChallengeId === chl.id
-                          ? setApplyingChallengeId(null)
-                          : handleStartApply(chl.id)
-                      }
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        setSelectedTeamId(teams[0]?.id || '');
+                        setShowApplyForm((prev) => !prev);
+                      }}
                     >
-                      {applyingChallengeId === chl.id
+                      {showApplyForm
                         ? 'Cancel Application'
                         : 'Apply with Student Team'}
                     </button>
                   )}
                 </div>
 
-                {activeRole === 'Student' && applyingChallengeId === chl.id && (
+                {activeRole === 'Student' && showApplyForm && (
                   <form
-                    className="inline-subform"
-                    onSubmit={(e) => handleApplySubmit(e, chl.id)}
+                    className="inset-box"
+                    style={{ marginTop: '14px' }}
+                    onSubmit={handleApplySubmit}
                   >
-                    <label className="form-field">
-                      <span>Select Team</span>
-                      <select
-                        value={selectedTeamId}
-                        onChange={(e) => setSelectedTeamId(e.target.value)}
-                      >
-                        {teams.map((team) => (
-                          <option key={team.id} value={team.id}>
-                            {team.name} ({team.college})
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="form-field">
-                      <span>Prototype Approach / Proposal *</span>
-                      <textarea
-                        rows="2"
-                        required
-                        placeholder="Summarize your technical approach and timeline..."
-                        value={proposalText}
-                        onChange={(e) => setProposalText(e.target.value)}
-                      />
-                    </label>
-                    <button type="submit" className="btn-primary">
-                      Submit Application
-                    </button>
+                    <div className="form-grid">
+                      <label className="form-field full-width">
+                        <span>Select Team</span>
+                        <select
+                          value={selectedTeamId}
+                          onChange={(e) => setSelectedTeamId(e.target.value)}
+                        >
+                          {teams.map((team) => (
+                            <option key={team.id} value={team.id}>
+                              {team.name} ({team.college})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="form-field full-width">
+                        <span>Technical Proposal *</span>
+                        <textarea
+                          rows="2"
+                          required
+                          placeholder="Outline your prototype architecture and delivery plan..."
+                          value={proposalText}
+                          onChange={(e) => setProposalText(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <div className="form-actions">
+                      <button type="submit" className="btn btn-primary btn-sm">
+                        Submit Application
+                      </button>
+                    </div>
                   </form>
                 )}
-              </article>
-            );
-          })}
+
+                {/* Incoming Applications */}
+                <div style={{ marginTop: '16px' }}>
+                  <div className="kpi-label" style={{ marginBottom: '8px' }}>
+                    Team Applications ({activeApps.length})
+                  </div>
+
+                  {activeApps.length === 0 ? (
+                    <p className="muted-text">
+                      No student teams have applied to this challenge yet.
+                    </p>
+                  ) : (
+                    <div className="chart-list">
+                      {activeApps.map((app) => {
+                        const team = teams.find((t) => t.id === app.teamId);
+                        return (
+                          <div key={app.id} className="inset-box">
+                            <div className="roster-item-top">
+                              <strong>
+                                {team ? team.name : 'Unknown Team'}
+                              </strong>
+                              <span
+                                className={`status-label status-${app.status.toLowerCase()}`}
+                              >
+                                {app.status}
+                              </span>
+                            </div>
+                            <p
+                              className="muted-text"
+                              style={{ margin: '6px 0 8px' }}
+                            >
+                              {app.proposal}
+                            </p>
+                            {activeRole === 'Industry' &&
+                              app.status === 'Pending' && (
+                                <div className="row-actions">
+                                  <button
+                                    type="button"
+                                    className="btn btn-primary btn-sm"
+                                    onClick={() =>
+                                      onUpdateApplicationStatus(
+                                        app.id,
+                                        'Accepted'
+                                      )
+                                    }
+                                  >
+                                    Accept &amp; Launch Workspace
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-danger-outline btn-sm"
+                                    onClick={() =>
+                                      onUpdateApplicationStatus(
+                                        app.id,
+                                        'Rejected'
+                                      )
+                                    }
+                                  >
+                                    Reject
+                                  </button>
+                                </div>
+                              )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </aside>
+          )}
         </div>
       )}
     </section>

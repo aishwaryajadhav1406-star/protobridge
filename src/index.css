@@ -1,33 +1,64 @@
+/* ProtoBridge Design System — Industrial Innovation Palette & Base Tokens */
+
 :root {
-  --bg-page: #f4f6fa;
-  --bg-card: #ffffff;
-  --bg-subtle: #f8fafc;
-  --border: #e2e8f0;
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --success: #15803d;
-  --success-soft: #dcfce7;
-  --warning: #b45309;
-  --warning-soft: #fef3c7;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --radius: 10px;
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  /* Surfaces */
+  --bg-canvas: #f6f5f0;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #efece4;
+  --bg-surface-hover: #f3f1ea;
+  --bg-inset: #faf9f5;
+
+  /* Borders */
+  --border-subtle: #ddd9ce;
+  --border-strong: #c5c0b2;
+
+  /* Typography */
+  --text-primary: #1f2421;
+  --text-secondary: #525a54;
+  --text-muted: #737b74;
+  --font-sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand & Semantic Colours */
+  --brand-primary: #1b4332;
+  --brand-primary-hover: #143326;
+  --brand-primary-soft: #e8f0ec;
+
+  --brand-secondary: #2a6f76;
+  --brand-secondary-hover: #21595f;
+  --brand-secondary-soft: #e6f1f2;
+
+  --accent-amber: #b7791f;
+  --accent-amber-soft: #fbf3e4;
+
+  --status-success: #235d3a;
+  --status-success-soft: #e7f3eb;
+  --status-danger: #9b2c2c;
+  --status-danger-soft: #fcecec;
+
+  /* Spacing & Shape */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-subtle: 0 1px 2px rgba(31, 36, 33, 0.05);
+  --shadow-drawer: 0 8px 24px rgba(31, 36, 33, 0.12);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 56px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, sans-serif;
-  background-color: var(--bg-page);
-  color: var(--text-main);
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -51,16 +82,33 @@ input,
 select,
 textarea {
   width: 100%;
-  padding: 8px 11px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  background-color: #ffffff;
-  color: var(--text-main);
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid #bfdbfe;
-  border-color: var(--primary);
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px rgba(27, 67, 50, 0.14);
+}
+
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
