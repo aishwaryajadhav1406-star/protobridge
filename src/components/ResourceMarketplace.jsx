@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { generateId, todayDateString } from '../utils/storage';
 
@@ -40,7 +41,6 @@ export default function ResourceMarketplace({
   const [resourceForm, setResourceForm] = useState(EMPTY_RESOURCE);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
-  // Student request drawer state
   const [requestingResource, setRequestingResource] = useState(null);
   const [reqTeamId, setReqTeamId] = useState(teams[0]?.id || '');
   const [reqChallengeId, setReqChallengeId] = useState(
@@ -48,32 +48,38 @@ export default function ResourceMarketplace({
   );
   const [reqPurpose, setReqPurpose] = useState('');
   const [reqFrom, setReqFrom] = useState(todayDateString());
-  const [reqUntil, setReqUntil] = useState('2026-04-30');
+  const [reqUntil, setReqUntil] = useState('2026-12-31');
 
   const canManageResources =
     activeRole === 'College' || activeRole === 'Industry';
 
   const filteredResources = resources.filter((res) => {
     const query = searchQuery.toLowerCase();
+
     const matchesSearch =
       res.name.toLowerCase().includes(query) ||
       res.specifications.toLowerCase().includes(query) ||
       res.ownerName.toLowerCase().includes(query) ||
       res.location.toLowerCase().includes(query);
-    const matchesCategory =
-      categoryFilter === 'All' || res.category === categoryFilter;
-    const matchesOwner =
-      ownerFilter === 'All' || res.ownerType === ownerFilter;
-    const matchesAvailability =
-      availabilityFilter === 'All' || res.availability === availabilityFilter;
+
     return (
-      matchesSearch && matchesCategory && matchesOwner && matchesAvailability
+      matchesSearch &&
+      (categoryFilter === 'All' || res.category === categoryFilter) &&
+      (ownerFilter === 'All' || res.ownerType === ownerFilter) &&
+      (availabilityFilter === 'All' ||
+        res.availability === availabilityFilter)
     );
   });
 
+  const availableUnits = resources
+    .filter((r) => r.availability === 'Available')
+    .reduce((sum, r) => sum + Number(r.quantity || 0), 0);
+
   function handleAddSubmit(e) {
     e.preventDefault();
-    if (!resourceForm.name.trim() || !resourceForm.specifications.trim()) return;
+
+    if (!resourceForm.name.trim() ||
+        !resourceForm.specifications.trim()) return;
 
     onSaveResource({
       id: generateId('res'),
@@ -102,11 +108,12 @@ export default function ResourceMarketplace({
     setReqChallengeId(challenges[0]?.id || '');
     setReqPurpose('');
     setReqFrom(todayDateString());
-    setReqUntil('2026-04-30');
+    setReqUntil('2026-12-31');
   }
 
   function handleRequestSubmit(e) {
     e.preventDefault();
+
     if (!requestingResource || !reqTeamId || !reqPurpose.trim()) return;
 
     onCreateRequest({
@@ -116,7 +123,7 @@ export default function ResourceMarketplace({
       challengeId: reqChallengeId,
       purpose: reqPurpose.trim(),
       neededFrom: reqFrom || todayDateString(),
-      neededUntil: reqUntil || '2026-04-30',
+      neededUntil: reqUntil || '2026-12-31',
       status: 'Pending',
       decisionNote: '',
       requestedAt: todayDateString(),
@@ -134,12 +141,16 @@ export default function ResourceMarketplace({
   }
 
   return (
-    <section className="module-section">
+    <section className="module-section resource-marketplace">
+
+      {/* PAGE HEADER */}
       <div className="page-header">
         <div>
+          <span className="section-eyebrow">SHARED INFRASTRUCTURE</span>
           <h2 className="page-title">Resource Marketplace</h2>
           <p className="page-subtitle">
-            Shared fabrication tools, test instruments, and compute kits across campus labs and industry partners.
+            Discover equipment, facilities and technical resources
+            shared by campus labs and industry partners.
           </p>
         </div>
 
@@ -167,21 +178,59 @@ export default function ResourceMarketplace({
         </div>
       </div>
 
+      {/* MARKETPLACE STATISTICS */}
+      <div className="resource-stats">
+        <div className="resource-stat">
+          <span>Total Resources</span>
+          <strong>{resources.length}</strong>
+          <small>Listed equipment</small>
+        </div>
+
+        <div className="resource-stat">
+          <span>Available Units</span>
+          <strong>{availableUnits}</strong>
+          <small>Ready to request</small>
+        </div>
+
+        <div className="resource-stat">
+          <span>Categories</span>
+          <strong>
+            {new Set(resources.map((r) => r.category)).size}
+          </strong>
+          <small>Resource types</small>
+        </div>
+
+        <div className="resource-stat">
+          <span>Industry Resources</span>
+          <strong>
+            {resources.filter((r) => r.ownerType === 'Industry').length}
+          </strong>
+          <small>Industry partner listings</small>
+        </div>
+      </div>
+
+      {/* ADD RESOURCE FORM */}
       {showAddForm && canManageResources && (
-        <form className="panel panel-pad" onSubmit={handleAddSubmit}>
-          <h3 className="panel-title" style={{ marginBottom: '14px' }}>
-            List Equipment ({activeRole} Owner)
-          </h3>
+        <form className="panel panel-pad resource-form"
+          onSubmit={handleAddSubmit}
+        >
+          <h3 className="panel-title">List New Equipment</h3>
+          <p className="page-subtitle">
+            Add equipment details for students and project teams.
+          </p>
+
           <div className="form-grid">
             <label className="form-field">
               <span>Equipment Name *</span>
               <input
-                type="text"
                 required
-                placeholder="e.g., Saleae Logic Pro 8 Analyzer"
                 value={resourceForm.name}
+                placeholder="e.g. 3D Printer"
                 onChange={(e) =>
-                  setResourceForm({ ...resourceForm, name: e.target.value })
+                  setResourceForm({
+                    ...resourceForm,
+                    name: e.target.value,
+                  })
                 }
               />
             </label>
@@ -191,27 +240,23 @@ export default function ResourceMarketplace({
               <select
                 value={resourceForm.category}
                 onChange={(e) =>
-                  setResourceForm({ ...resourceForm, category: e.target.value })
+                  setResourceForm({
+                    ...resourceForm,
+                    category: e.target.value,
+                  })
                 }
               >
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
+                  <option key={cat}>{cat}</option>
                 ))}
               </select>
             </label>
 
             <label className="form-field">
-              <span>Lab / Organization Name</span>
+              <span>Lab / Organization</span>
               <input
-                type="text"
-                placeholder={
-                  activeRole === 'Industry'
-                    ? 'e.g., Kinetix Manufacturing'
-                    : 'e.g., Central Makerspace Lab'
-                }
                 value={resourceForm.ownerName}
+                placeholder="Organization name"
                 onChange={(e) =>
                   setResourceForm({
                     ...resourceForm,
@@ -224,11 +269,13 @@ export default function ResourceMarketplace({
             <label className="form-field">
               <span>Location</span>
               <input
-                type="text"
-                placeholder="e.g., Block C, Lab 202"
                 value={resourceForm.location}
+                placeholder="e.g. Block C, Lab 202"
                 onChange={(e) =>
-                  setResourceForm({ ...resourceForm, location: e.target.value })
+                  setResourceForm({
+                    ...resourceForm,
+                    location: e.target.value,
+                  })
                 }
               />
             </label>
@@ -244,9 +291,9 @@ export default function ResourceMarketplace({
                   })
                 }
               >
-                <option value="Excellent">Excellent</option>
-                <option value="Good">Good</option>
-                <option value="Fair">Fair</option>
+                <option>Excellent</option>
+                <option>Good</option>
+                <option>Fair</option>
               </select>
             </label>
 
@@ -261,9 +308,9 @@ export default function ResourceMarketplace({
                   })
                 }
               >
-                <option value="Available">Available</option>
-                <option value="In Use">In Use</option>
-                <option value="Maintenance">Maintenance</option>
+                <option>Available</option>
+                <option>In Use</option>
+                <option>Maintenance</option>
               </select>
             </label>
 
@@ -274,7 +321,10 @@ export default function ResourceMarketplace({
                 min="1"
                 value={resourceForm.quantity}
                 onChange={(e) =>
-                  setResourceForm({ ...resourceForm, quantity: e.target.value })
+                  setResourceForm({
+                    ...resourceForm,
+                    quantity: e.target.value,
+                  })
                 }
               />
             </label>
@@ -282,10 +332,10 @@ export default function ResourceMarketplace({
             <label className="form-field full-width">
               <span>Technical Specifications *</span>
               <textarea
-                rows="2"
+                rows="3"
                 required
-                placeholder="Include key specs (resolution, memory, voltage, supported materials)..."
                 value={resourceForm.specifications}
+                placeholder="Describe equipment specifications..."
                 onChange={(e) =>
                   setResourceForm({
                     ...resourceForm,
@@ -297,12 +347,12 @@ export default function ResourceMarketplace({
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary">
+            <button className="btn btn-primary" type="submit">
               Publish Equipment
             </button>
             <button
-              type="button"
               className="btn btn-secondary"
+              type="button"
               onClick={() => setShowAddForm(false)}
             >
               Cancel
@@ -311,13 +361,20 @@ export default function ResourceMarketplace({
         </form>
       )}
 
-      {/* Student Inline Request Panel */}
+      {/* STUDENT REQUEST FORM */}
       {activeRole === 'Student' && requestingResource && (
-        <form className="panel panel-pad" onSubmit={handleRequestSubmit}>
-          <div className="roster-item-top" style={{ marginBottom: '12px' }}>
-            <h3 className="panel-title">
-              Request Equipment: {requestingResource.name}
-            </h3>
+        <form
+          className="panel panel-pad resource-form"
+          onSubmit={handleRequestSubmit}
+        >
+          <div className="resource-request-heading">
+            <div>
+              <span className="section-eyebrow">EQUIPMENT BOOKING</span>
+              <h3 className="panel-title">
+                Request: {requestingResource.name}
+              </h3>
+            </div>
+
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -326,10 +383,12 @@ export default function ResourceMarketplace({
               Cancel
             </button>
           </div>
+
           <div className="form-grid">
             <label className="form-field">
               <span>Requesting Team</span>
               <select
+                required
                 value={reqTeamId}
                 onChange={(e) => setReqTeamId(e.target.value)}
               >
@@ -340,6 +399,7 @@ export default function ResourceMarketplace({
                 ))}
               </select>
             </label>
+
             <label className="form-field">
               <span>Related Challenge</span>
               <select
@@ -353,33 +413,40 @@ export default function ResourceMarketplace({
                 ))}
               </select>
             </label>
+
             <label className="form-field">
               <span>Needed From</span>
               <input
                 type="date"
+                required
                 value={reqFrom}
                 onChange={(e) => setReqFrom(e.target.value)}
               />
             </label>
+
             <label className="form-field">
               <span>Needed Until</span>
               <input
                 type="date"
+                required
+                min={reqFrom}
                 value={reqUntil}
                 onChange={(e) => setReqUntil(e.target.value)}
               />
             </label>
+
             <label className="form-field full-width">
               <span>Purpose &amp; Testing Plan *</span>
               <textarea
-                rows="2"
+                rows="3"
                 required
-                placeholder="Briefly describe how your team will use this equipment..."
                 value={reqPurpose}
+                placeholder="Explain how your team plans to use this equipment..."
                 onChange={(e) => setReqPurpose(e.target.value)}
               />
             </label>
           </div>
+
           <div className="form-actions">
             <button type="submit" className="btn btn-primary">
               Submit Resource Request
@@ -388,172 +455,197 @@ export default function ResourceMarketplace({
         </form>
       )}
 
-      <div className="panel filter-toolbar">
-        <input
-          type="text"
-          className="search-box"
-          placeholder="Search equipment by name, specifications, lab, or location..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          aria-label="Filter by category"
-        >
-          <option value="All">All Categories</option>
-          {CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
-        <select
-          value={ownerFilter}
-          onChange={(e) => setOwnerFilter(e.target.value)}
-          aria-label="Filter by owner type"
-        >
-          <option value="All">All Owners</option>
-          <option value="College">College</option>
-          <option value="Industry">Industry</option>
-        </select>
-        <select
-          value={availabilityFilter}
-          onChange={(e) => setAvailabilityFilter(e.target.value)}
-          aria-label="Filter by availability"
-        >
-          <option value="All">All Availability</option>
-          <option value="Available">Available</option>
-          <option value="In Use">In Use</option>
-          <option value="Maintenance">Maintenance</option>
-        </select>
-      </div>
+      {/* SEARCH AND FILTERS */}
+      <div className="resource-filter-section">
+        <div className="resource-filter-heading">
+          <div>
+            <h3>Find Equipment</h3>
+            <p>Search and filter shared resources.</p>
+          </div>
 
-      {filteredResources.length === 0 ? (
-        <div className="panel empty-state">
-          <p>No equipment items match the selected filters.</p>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn-link"
             onClick={clearFilters}
           >
             Reset Filters
           </button>
         </div>
+
+        <div className="panel filter-toolbar">
+          <input
+            type="text"
+            className="search-box"
+            placeholder="Search by name, specifications, lab or location..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filter by category"
+          >
+            <option value="All">All Categories</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat}>{cat}</option>
+            ))}
+          </select>
+
+          <select
+            value={ownerFilter}
+            onChange={(e) => setOwnerFilter(e.target.value)}
+            aria-label="Filter by owner"
+          >
+            <option value="All">All Owners</option>
+            <option value="College">College</option>
+            <option value="Industry">Industry</option>
+          </select>
+
+          <select
+            value={availabilityFilter}
+            onChange={(e) => setAvailabilityFilter(e.target.value)}
+            aria-label="Filter by availability"
+          >
+            <option value="All">All Availability</option>
+            <option value="Available">Available</option>
+            <option value="In Use">In Use</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
+        </div>
+      </div>
+
+      {/* RESOURCE LISTINGS */}
+      <div className="resource-listing-heading">
+        <div>
+          <span className="section-eyebrow">RESOURCE DIRECTORY</span>
+          <h3>Available Equipment</h3>
+        </div>
+        <span>{filteredResources.length} results</span>
+      </div>
+
+      {filteredResources.length === 0 ? (
+        <div className="panel empty-state">
+          <h3>No resources found</h3>
+          <p>Try changing your search or filters.</p>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={clearFilters}
+          >
+            Clear Filters
+          </button>
+        </div>
       ) : (
-        <div className="panel">
-          <div className="panel-header">
-            <h3 className="panel-title">
-              Equipment Inventory ({filteredResources.length})
-            </h3>
-          </div>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Equipment &amp; Specifications</th>
-                  <th>Category</th>
-                  <th>Owner &amp; Location</th>
-                  <th>Condition</th>
-                  <th>Units</th>
-                  <th>Availability</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredResources.map((res) => (
-                  <tr key={res.id}>
-                    <td>
-                      <span className="cell-primary">{res.name}</span>
-                      <span className="cell-secondary">
-                        {res.specifications}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="tech-tag teal">{res.category}</span>
-                    </td>
-                    <td>
-                      <span className="cell-primary">
-                        {res.ownerName} ({res.ownerType})
-                      </span>
-                      <span className="cell-secondary">{res.location}</span>
-                    </td>
-                    <td>{res.condition}</td>
-                    <td className="mono-num">{res.quantity}</td>
-                    <td>
-                      {canManageResources ? (
-                        <select
-                          value={res.availability}
-                          aria-label={`Availability for ${res.name}`}
-                          onChange={(e) =>
-                            onUpdateResourceStatus(res.id, e.target.value)
-                          }
-                          style={{ width: 'auto' }}
-                        >
-                          <option value="Available">Available</option>
-                          <option value="In Use">In Use</option>
-                          <option value="Maintenance">Maintenance</option>
-                        </select>
-                      ) : (
-                        <span
-                          className={`status-label status-${res.availability
-                            .toLowerCase()
-                            .replace(/\s+/g, '-')}`}
-                        >
-                          {res.availability}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      {activeRole === 'Student' && (
+        <div className="resource-grid">
+          {filteredResources.map((res) => (
+            <article className="resource-card" key={res.id}>
+              <div className="resource-card-top">
+                <span className="resource-category">
+                  {res.category}
+                </span>
+
+                <span
+                  className={`status-label status-${res.availability
+                    .toLowerCase()
+                    .replace(/\s+/g, '-')}`}
+                >
+                  {res.availability}
+                </span>
+              </div>
+
+              <h3>{res.name}</h3>
+              <p className="resource-specs">
+                {res.specifications}
+              </p>
+
+              <div className="resource-details">
+                <div>
+                  <span>PROVIDED BY</span>
+                  <strong>{res.ownerName}</strong>
+                </div>
+
+                <div>
+                  <span>LOCATION</span>
+                  <strong>{res.location}</strong>
+                </div>
+
+                <div>
+                  <span>CONDITION</span>
+                  <strong>{res.condition}</strong>
+                </div>
+
+                <div>
+                  <span>QUANTITY</span>
+                  <strong>{res.quantity} units</strong>
+                </div>
+              </div>
+
+              <div className="resource-card-footer">
+                <span>{res.ownerType} Partner</span>
+
+                {activeRole === 'Student' && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={res.availability !== 'Available'}
+                    onClick={() => handleOpenRequest(res)}
+                  >
+                    {res.availability === 'Available'
+                      ? 'Request Resource'
+                      : 'Unavailable'}
+                  </button>
+                )}
+
+                {canManageResources && (
+                  <div className="resource-manager-actions">
+                    <select
+                      value={res.availability}
+                      aria-label={`Availability for ${res.name}`}
+                      onChange={(e) =>
+                        onUpdateResourceStatus(res.id, e.target.value)
+                      }
+                    >
+                      <option>Available</option>
+                      <option>In Use</option>
+                      <option>Maintenance</option>
+                    </select>
+
+                    {confirmDeleteId === res.id ? (
+                      <>
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
-                          disabled={res.availability === 'Maintenance'}
-                          onClick={() => handleOpenRequest(res)}
+                          className="btn btn-danger btn-sm"
+                          onClick={() => {
+                            onDeleteResource(res.id);
+                            setConfirmDeleteId(null);
+                          }}
                         >
-                          {res.availability === 'Maintenance'
-                            ? 'Unavailable'
-                            : 'Request'}
+                          Confirm
                         </button>
-                      )}
 
-                      {canManageResources &&
-                        (confirmDeleteId === res.id ? (
-                          <div className="confirm-bar">
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => {
-                                onDeleteResource(res.id);
-                                setConfirmDeleteId(null);
-                              }}
-                            >
-                              Delete
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => setConfirmDeleteId(null)}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-danger-outline btn-sm"
-                            onClick={() => setConfirmDeleteId(res.id)}
-                          >
-                            Remove
-                          </button>
-                        ))}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-danger-outline btn-sm"
+                        onClick={() => setConfirmDeleteId(res.id)}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </section>
